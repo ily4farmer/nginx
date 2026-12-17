@@ -15,12 +15,12 @@ http {
     # Upstreams
     upstream frontend_upstream {
         zone frontend_zone 64k;
-        server frontend:80 resolve;
+        server frontend-host:80 resolve;
     }
 
     upstream auth_upstream {
         zone auth_zone 64k;
-        server auth:80 resolve;
+        server frontend-auth:80 resolve;
     }
 
     upstream backend_upstream {
@@ -43,9 +43,26 @@ http {
         application/xml
         image/svg+xml;
 
+    # HTTP -> HTTPS
     server {
         listen 80;
-        server_name _;
+        server_name ${TLS_SERVER_NAME};
+
+        return 308 https://${TLS_SERVER_NAME}$request_uri;
+    }
+
+    # HTTPS
+    server {
+        listen 443 ssl;
+        http2 on;
+
+        server_name ${TLS_SERVER_NAME};
+
+        # TLS
+        ssl_certificate ${TLS_CERT_DIR}/fullchain.pem;
+        ssl_certificate_key ${TLS_CERT_DIR}/privkey.pem;
+
+        ssl_protocols TLSv1.2 TLSv1.3;
 
         # Auth microfrontend
         location /remotes/auth/ {

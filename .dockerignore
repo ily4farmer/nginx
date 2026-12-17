@@ -1,4 +1,3 @@
-
 # Исключаем всё
 *
 
@@ -8,5 +7,5 @@
 # Разрешаем папку conf
 !conf/
 
-# Из папки conf разрешаем только Docker-конфиг
-!conf/nginx.docker.conf
+# Разрешаем шаблон конфигурации
+!conf/nginx.conf.template
